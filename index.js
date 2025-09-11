@@ -43,7 +43,23 @@ async function startServer() {
         res.status(500).json({ error: "Failed to fetch events" });
       }
     });
+    // Search events
+    app.get("/event-search", async (req, res) => {
+      try {
+        const { search, type } = req.query;
+        let query = {};
+        if (search) query.title = { $regex: search, $options: "i" };
+        if (type && type !== "All") query.eventType = type;
 
+        const now = new Date();
+        const events = await eventsCollection.find(query).toArray();
+        const upcomingEvents = events.filter((e) => new Date(e.eventDate) >= now);
+
+        res.json(upcomingEvents);
+      } catch (err) {
+        res.status(500).json({ error: "Failed to fetch events" });
+      }
+    });
     
     // --------------------- START SERVER ---------------------
     app.listen(port, () => console.log(`Server running on port ${port} 🚀`));
