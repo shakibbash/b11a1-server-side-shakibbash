@@ -153,7 +153,7 @@ async function startServer() {
 
 
        // Dynamic route last
-           app.get("/events/:id", async (req, res) => {
+           app.get("/events/:id",verifyFirebaseToken, async (req, res) => {
              let eventId;
              try {
                eventId = new ObjectId(req.params.id);
