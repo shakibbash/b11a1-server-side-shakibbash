@@ -8,7 +8,12 @@ const admin = require("firebase-admin");
 const app = express();
 const port = process.env.PORT || 3000;
 
+// --------------------- FIREBASE ADMIN ---------------------
+const serviceAccount = require("./firebase-admin-key.json");
 
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount),
+});
 
 // --------------------- MIDDLEWARE ---------------------
 app.use(cors());
