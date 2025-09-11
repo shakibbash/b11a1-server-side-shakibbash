@@ -105,6 +105,21 @@ async function startServer() {
         res.status(500).json({ error: "Failed to fetch events" });
       }
     });
+    // Create a new event
+    app.post("/events", verifyFirebaseToken, async (req, res) => {
+      try {
+        const eventData = {
+          ...req.body,
+          creatorEmail: req.user.email,
+          participants: [],
+          createdAt: new Date(),
+        };
+        const result = await eventsCollection.insertOne(eventData);
+        res.json(result);
+      } catch (err) {
+        res.status(500).json({ error: "Failed to create event" });
+      }
+    });
     // --------------------- START SERVER ---------------------
     app.listen(port, () => console.log(`Server running on port ${port} 🚀`));
   } catch (err) {
