@@ -169,6 +169,29 @@ async function startServer() {
                res.status(500).json({ error: "Failed to fetch event" });
              }
            }); 
+      // Update event
+        app.put("/events/:id", verifyFirebaseToken, async (req, res) => {
+          let eventId;
+          try {
+            eventId = new ObjectId(req.params.id);
+          } catch {
+            return res.status(400).json({ error: "Invalid event ID" });
+          }
+    
+          try {
+            const { title, eventType, location, eventDate, thumbnail } = req.body;
+            const result = await eventsCollection.updateOne(
+              { _id: eventId, creatorEmail: req.user.email },
+              { $set: { title, eventType, location, eventDate, thumbnail } }
+            );
+    
+            if (result.modifiedCount > 0) res.json({ success: true });
+            else res.status(404).json({ success: false, message: "Event not found or not authorized" });
+          } catch (err) {
+            res.status(500).json({ error: "Failed to update event" });
+          }
+        });
+           
     // --------------------- START SERVER ---------------------
     app.listen(port, () => console.log(`Server running on port ${port} 🚀`));
   } catch (err) {
