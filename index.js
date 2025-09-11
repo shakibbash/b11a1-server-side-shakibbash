@@ -19,6 +19,22 @@ admin.initializeApp({
 app.use(cors());
 app.use(express.json());
 
+// Firebase token verification middleware
+const verifyFirebaseToken = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) {
+    return res.status(400).json({ error: "Bad Request: Missing token" });
+  }
+
+  const token = authHeader.split(" ")[1];
+  try {
+    const decoded = await admin.auth().verifyIdToken(token);
+    req.user = decoded;
+    next();
+  } catch (err) {
+    return res.status(401).json({ error: "Unauthorized: Invalid token" });
+  }
+};
 
 
 // --------------------- MONGODB SETUP ---------------------
