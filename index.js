@@ -18,7 +18,7 @@ admin.initializeApp({
 // --------------------- MIDDLEWARE ---------------------
 app.use(
   cors({
-    origin: ["https://riseandserve-f443d.web.app"], 
+    origin: ['http://localhost:5173',"https://riseandserve-f443d.web.app"], 
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
   })
@@ -162,7 +162,7 @@ async function startServer() {
     });
 
     // Dynamic route last
-    app.get("/events/:id", async (req, res) => {
+    app.get("/events/:id",verifyFirebaseToken, async (req, res) => {
       let eventId;
       try {
         eventId = new ObjectId(req.params.id);
