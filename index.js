@@ -120,6 +120,36 @@ async function startServer() {
         res.status(500).json({ error: "Failed to create event" });
       }
     });
+     // Join an event
+        app.post("/events/:id/join", verifyFirebaseToken, async (req, res) => {
+          let eventId;
+          try {
+            eventId = new ObjectId(req.params.id);
+          } catch {
+            return res.status(400).json({ error: "Invalid event ID" });
+          }
+    
+          try {
+            const userEmail = req.user.email;
+            const displayName = req.user.name || req.user.email;
+    
+            const event = await eventsCollection.findOne({ _id: eventId });
+            if (!event) return res.status(404).json({ error: "Event not found" });
+    
+            const participants = Array.isArray(event.participants) ? event.participants : [];
+            if (participants.some((p) => p.email === userEmail))
+              return res.status(400).json({ error: "Already joined" });
+    
+            await eventsCollection.updateOne(
+              { _id: eventId },
+              { $push: { participants: { email: userEmail, displayName } } }
+            );
+    
+            res.json({ success: true, message: "Joined successfully" });
+          } catch (err) {
+            res.status(500).json({ error: "Failed to join event" });
+          }
+        });
     // --------------------- START SERVER ---------------------
     app.listen(port, () => console.log(`Server running on port ${port} 🚀`));
   } catch (err) {
