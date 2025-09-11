@@ -150,6 +150,25 @@ async function startServer() {
             res.status(500).json({ error: "Failed to join event" });
           }
         });
+
+
+       // Dynamic route last
+           app.get("/events/:id", async (req, res) => {
+             let eventId;
+             try {
+               eventId = new ObjectId(req.params.id);
+             } catch {
+               return res.status(400).json({ error: "Invalid event ID" });
+             }
+       
+             try {
+               const event = await eventsCollection.findOne({ _id: eventId });
+               if (!event) return res.status(404).json({ error: "Event not found" });
+               res.json(event);
+             } catch (err) {
+               res.status(500).json({ error: "Failed to fetch event" });
+             }
+           }); 
     // --------------------- START SERVER ---------------------
     app.listen(port, () => console.log(`Server running on port ${port} 🚀`));
   } catch (err) {
