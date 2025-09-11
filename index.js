@@ -95,7 +95,16 @@ async function startServer() {
         res.status(500).json({ error: "Failed to fetch events" });
       }
     });
-    
+
+    app.get("/events/creator/:email", verifyFirebaseToken, async (req, res) => {
+      try {
+        const email = req.params.email;
+        const userEvents = await eventsCollection.find({ creatorEmail: email }).toArray();
+        res.json(userEvents);
+      } catch (err) {
+        res.status(500).json({ error: "Failed to fetch events" });
+      }
+    });
     // --------------------- START SERVER ---------------------
     app.listen(port, () => console.log(`Server running on port ${port} 🚀`));
   } catch (err) {
