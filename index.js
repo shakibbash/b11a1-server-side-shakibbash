@@ -16,7 +16,13 @@ admin.initializeApp({
 });
 
 // --------------------- MIDDLEWARE ---------------------
-app.use(cors({ origin: "https://riseandserve-f443d.web.app" }));
+app.use(
+  cors({
+    origin: ["https://riseandserve-f443d.web.app"], 
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 // Firebase token verification middleware
