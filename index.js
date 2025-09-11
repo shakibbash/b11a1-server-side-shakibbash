@@ -60,6 +60,20 @@ async function startServer() {
         res.status(500).json({ error: "Failed to fetch events" });
       }
     });
+      // --------------------- PROTECTED ROUTES ---------------------
+
+    app.get("/events/joined", verifyFirebaseToken, async (req, res) => {
+      try {
+        const email = req.user.email;
+        const joinedEvents = await eventsCollection
+          .find({ "participants.email": email })
+          .sort({ eventDate: 1 })
+          .toArray();
+        res.json(joinedEvents);
+      } catch (err) {
+        res.status(500).json({ error: "Failed to fetch events" });
+      }
+    });
     
     // --------------------- START SERVER ---------------------
     app.listen(port, () => console.log(`Server running on port ${port} 🚀`));
